@@ -11,7 +11,7 @@ npm start
 # http://localhost:3456
 ```
 
-Teste: `npm test` (39/39).
+Teste: `npm test` (40/40).
 
 ## Publicare gratuită pe Vercel
 

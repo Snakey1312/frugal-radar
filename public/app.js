@@ -92,6 +92,11 @@
   const membershipsBtn = document.getElementById('memberships-btn');
   const membershipsPopover = document.getElementById('memberships-popover');
 
+  // The hero clips overflow and the sticky header sits above its stacking
+  // context, so an in-flow popover gets hidden/unclickable when scrolled.
+  // Render it at document level and position it from the trigger instead.
+  document.body.append(membershipsPopover);
+
   const resultsSection = document.getElementById('results-section');
   const sourceComparisonBanner = document.getElementById('source-comparison-banner');
   const winnerCard = document.getElementById('winner-card');
@@ -392,11 +397,29 @@
     updateMembershipsButtonLabel();
   }
 
+  function positionMembershipsPopover() {
+    if (membershipsPopover.hidden) return;
+    const rect = membershipsBtn.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = membershipsPopover;
+    const margin = 12;
+    const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+    let top = rect.bottom + 8;
+    if (top + height + margin > window.innerHeight && rect.top - height - 8 >= margin) {
+      top = rect.top - height - 8;
+    }
+    membershipsPopover.style.left = `${Math.round(left)}px`;
+    membershipsPopover.style.top = `${Math.round(top)}px`;
+  }
+
   function setMembershipsOpen(open) {
     membershipsPopover.hidden = !open;
     membershipsBtn.setAttribute('aria-expanded', String(open));
+    if (open) positionMembershipsPopover();
     updateMembershipsButtonLabel();
   }
+
+  window.addEventListener('scroll', () => positionMembershipsPopover(), { passive: true });
+  window.addEventListener('resize', () => positionMembershipsPopover());
 
   membershipsBtn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -405,7 +428,7 @@
   });
 
   document.addEventListener('click', (e) => {
-    if (!membershipDropdown.contains(e.target)) {
+    if (!membershipDropdown.contains(e.target) && !membershipsPopover.contains(e.target)) {
       setMembershipsOpen(false);
     }
   });
