@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrugalRadar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="view-launch">
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left" id="topbar-left">
+        <button type="button" class="back-pill hidden" id="back-btn">← Search</button>
+        <form class="topbar-search hidden" id="topbar-search-form">
+          <input
+            type="text"
+            id="topbar-search-input"
+            class="topbar-search-input"
+            placeholder="Search another product..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-autocomplete="list"
+            aria-controls="topbar-suggest"
+          >
+          <button type="submit" class="topbar-search-go" aria-label="Search">→</button>
+          <div class="suggest-popover hidden" id="topbar-suggest" role="listbox" aria-label="Search suggestions"></div>
+        </form>
+      </div>
+      <button type="button" class="icon-btn" id="key-btn" aria-label="Serper API key" title="Serper API key">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7.5" cy="15.5" r="4.5"></circle>
+          <path d="M10.7 12.3 20 3"></path>
+          <path d="M16 7l3 3"></path>
+          <path d="M18.5 4.5 21 7"></path>
+        </svg>
+        <span class="key-dot hidden" id="key-dot" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- State 1: Zero-Chrome Launch Stage -->
+    <section class="launch fade-in" id="view-launch">
+      <div class="launch-box">
+        <h1 class="wordmark">FrugalRadar</h1>
+        <form class="search-form" id="search-form">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Search any product..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-autocomplete="list"
+            aria-controls="search-suggest"
+            autofocus
+          >
+          <button type="button" class="search-clear hidden" id="search-clear" aria-label="Clear">×</button>
+          <button type="submit" class="search-submit" aria-label="Search">→</button>
+          <div class="suggest-popover hidden" id="search-suggest" role="listbox" aria-label="Search suggestions"></div>
+        </form>
+
+        <div class="recent-pills hidden" id="recent-items"></div>
+
+        <div class="launch-missing-key hidden" id="no-key-hint">
+          <button type="button" class="key-prompt-pill" id="hint-key-btn">Add Serper API key to start</button>
+        </div>
+
+        <p class="error-note hidden" id="launch-error"></p>
+      </div>
+    </section>
+
+    <!-- Fidelity Skeleton Loading -->
+    <section class="status-view fade-in hidden" id="view-status">
+      <p class="status-caption" id="status-text">Searching...</p>
+      <div class="skel-hero" aria-hidden="true">
+        <div class="skel-box skel-hero-pad"></div>
+        <div class="skel-hero-lines">
+          <span class="skel skel-title"></span>
+          <span class="skel skel-meta"></span>
+        </div>
+      </div>
+      <div class="skel-spotlight" aria-hidden="true">
+        <div class="skel-spotlight-left">
+          <span class="skel-box skel-spot-thumb"></span>
+          <div class="skel-spot-lines">
+            <span class="skel skel-lg"></span>
+            <span class="skel skel-md"></span>
+          </div>
+        </div>
+        <div class="skel-spotlight-right">
+          <span class="skel skel-spot-price"></span>
+          <span class="skel skel-spot-cta"></span>
+        </div>
+      </div>
+      <div class="skel-stack" aria-hidden="true">
+        <div class="skel-card">
+          <span class="skel-box skel-thumb"></span>
+          <span class="skel skel-lg"></span>
+          <span class="skel skel-xs"></span>
+          <span class="skel skel-sm"></span>
+        </div>
+        <div class="skel-card">
+          <span class="skel-box skel-thumb"></span>
+          <span class="skel skel-md"></span>
+          <span class="skel skel-xs"></span>
+          <span class="skel skel-sm"></span>
+        </div>
+        <div class="skel-card">
+          <span class="skel-box skel-thumb"></span>
+          <span class="skel skel-lg"></span>
+          <span class="skel skel-xs"></span>
+          <span class="skel skel-sm"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- State 2: Gallery Visual Model Picker -->
+    <section class="picker fade-in hidden" id="view-picker">
+      <div class="correction-banner hidden" id="picker-correction"></div>
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2 class="section-title" id="picker-query"></h2>
+          <span class="count-pill" id="picker-count"></span>
+        </div>
+        <button type="button" class="soft-pill-btn" id="picker-refresh-btn">Refresh</button>
+      </div>
+      <div class="picker-grid" id="picker-list"></div>
+    </section>
+
+    <!-- State 3: Product Sheet -->
+    <section class="sheet fade-in hidden" id="view-sheet">
+      <div class="correction-banner hidden" id="sheet-correction"></div>
+      <div class="sheet-hero" id="sheet-hero">
+        <div class="hero-pad thumb-pad" id="hero-pad"></div>
+        <div class="hero-body">
+          <div class="hero-top">
+            <h2 class="product-title" id="sheet-title"></h2>
+            <div class="sheet-actions">
+              <button type="button" class="soft-pill-btn" id="check-eu-btn">Check EU</button>
+              <button type="button" class="soft-pill-btn" id="sheet-refresh-btn">Refresh</button>
+            </div>
+          </div>
+          <p class="hero-summary" id="sheet-meta"></p>
+        </div>
+      </div>
+
+      <div class="filter-bar hidden" id="filter-bar">
+        <div class="filter-group hidden" id="audience-group">
+          <span class="filter-label">Audience</span>
+          <div class="chip-strip" id="audience-strip"></div>
+        </div>
+        <div class="filter-group hidden" id="size-group">
+          <span class="filter-label">Size</span>
+          <div class="chip-strip" id="size-strip"></div>
+        </div>
+        <div class="filter-group hidden" id="color-group">
+          <span class="filter-label">Color</span>
+          <div class="chip-strip" id="color-strip"></div>
+        </div>
+        <div class="filter-group hidden" id="pack-group">
+          <span class="filter-label">Pack</span>
+          <div class="chip-strip" id="pack-strip"></div>
+        </div>
+        <div class="filter-group filter-sort-group hidden" id="sort-group">
+          <span class="filter-label">Sort</span>
+          <div class="chip-strip" id="sort-strip"></div>
+        </div>
+      </div>
+
+      <div class="spotlight-slot hidden" id="spotlight-slot"></div>
+
+      <div class="offer-stack hidden" id="offer-list"></div>
+      <p class="empty-note hidden" id="offer-empty"></p>
+
+      <details class="disclosure hidden" id="unsized-section">
+        <summary id="unsized-summary">Size not listed in title</summary>
+        <div class="disclosure-body offer-stack" id="unsized-list"></div>
+      </details>
+
+      <details class="disclosure hidden" id="unpriced-section">
+        <summary id="unpriced-summary">Also listed in Romania — price on site</summary>
+        <div class="disclosure-body unpriced-grid" id="unpriced-list"></div>
+      </details>
+
+      <details class="disclosure hidden" id="outliers-section">
+        <summary id="outliers-summary">Filtered outliers</summary>
+        <div class="disclosure-body offer-stack" id="outliers-list"></div>
+      </details>
+
+      <section class="eu-section hidden" id="eu-section">
+        <div class="eu-header">
+          <div class="eu-header-left">
+            <h3 class="eu-heading">EU Reference</h3>
+            <span class="eu-fx-note" id="eu-fx-note"></span>
+          </div>
+          <div class="chip-strip hidden" id="eu-market-strip"></div>
+        </div>
+        <div class="eu-stack" id="eu-list"></div>
+        <button type="button" class="show-more-pill hidden" id="eu-more-btn"></button>
+      </section>
+
+      <footer class="sheet-footer hidden" id="sheet-footer">
+        <span id="noise-note"></span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Minimal API Key Dialog -->
+  <dialog class="key-dialog" id="key-dialog">
+    <form class="key-box" id="key-form" method="dialog">
+      <div class="key-header">
+        <div class="key-title-wrap">
+          <strong class="key-title">Serper API key</strong>
+          <span class="saved-badge hidden" id="key-status">Saved</span>
+        </div>
+        <button type="button" class="dialog-close" id="key-close-btn" aria-label="Close">×</button>
+      </div>
+      <p class="key-desc">Saved locally on this device for live search.</p>
+      <input
+        type="password"
+        id="key-input"
+        class="key-input"
+        placeholder="Paste key from serper.dev..."
+        autocomplete="off"
+      >
+      <p class="error-note hidden" id="key-error"></p>
+      <div class="key-actions">
+        <button type="button" class="ghost-pill-btn" id="key-cancel-btn">Cancel</button>
+        <button type="submit" class="save-pill-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

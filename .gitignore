@@ -1,6 +1,9 @@
-node_modules/
+build/bin/
+*.exe
+frontend/wailsjs/
 .env
 .DS_Store
 *.log
-data/*.sqlite
-data/*.sqlite-*
+*.tmp
+prefs.json
+cache/
